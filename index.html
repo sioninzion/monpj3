@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="오프라인 테스트">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json">
+  <title>오프라인 테스트</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    #status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 32px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    #status-badge.online  { background: #14532d; color: #4ade80; }
+    #status-badge.offline { background: #7f1d1d; color: #f87171; }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    button {
+      background: #0ea5e9;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 36px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      max-width: 320px;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.75; }
+
+    #result {
+      margin-top: 28px;
+      width: 100%;
+      max-width: 360px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 22px 20px;
+      display: none;
+    }
+
+    #result.visible { display: block; }
+
+    #result-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 14px;
+    }
+
+    #result-messages li {
+      list-style: none;
+      font-size: 0.97rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      padding: 8px 0;
+      border-bottom: 1px solid #334155;
+    }
+    #result-messages li:last-child { border-bottom: none; }
+
+    #sw-status {
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: #475569;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>오프라인 테스트</h1>
+
+  <div id="status-badge">
+    <span class="dot"></span>
+    <span id="status-text">확인 중...</span>
+  </div>
+
+  <button id="load-btn" onclick="loadData()">테스트 데이터 불러오기</button>
+
+  <div id="result">
+    <div id="result-title"></div>
+    <ul id="result-messages"></ul>
+  </div>
+
+  <div id="sw-status">서비스 워커 등록 중...</div>
+
+  <script>
+    // 온라인/오프라인 상태 표시
+    function updateStatus() {
+      const badge = document.getElementById('status-badge');
+      const text  = document.getElementById('status-text');
+      if (navigator.onLine) {
+        badge.className = 'online';
+        text.textContent = '온라인';
+      } else {
+        badge.className = 'offline';
+        text.textContent = '오프라인';
+      }
+    }
+    updateStatus();
+    window.addEventListener('online',  updateStatus);
+    window.addEventListener('offline', updateStatus);
+
+    // 테스트 데이터 불러오기
+    async function loadData() {
+      const btn = document.getElementById('load-btn');
+      btn.textContent = '불러오는 중...';
+      btn.disabled = true;
+      try {
+        const res  = await fetch('./test-data.json');
+        const data = await res.json();
+        const resultBox = document.getElementById('result');
+        document.getElementById('result-title').textContent = data.title;
+        const ul = document.getElementById('result-messages');
+        ul.innerHTML = '';
+        data.messages.forEach(msg => {
+          const li = document.createElement('li');
+          li.textContent = msg;
+          ul.appendChild(li);
+        });
+        resultBox.classList.add('visible');
+      } catch (e) {
+        alert('데이터를 불러올 수 없습니다: ' + e.message);
+      } finally {
+        btn.textContent = '테스트 데이터 불러오기';
+        btn.disabled = false;
+      }
+    }
+
+    // 서비스 워커 등록
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .then(reg => {
+            document.getElementById('sw-status').textContent =
+              '서비스 워커 등록됨 — 오프라인 사용 가능';
+          })
+          .catch(err => {
+            document.getElementById('sw-status').textContent =
+              '서비스 워커 등록 실패: ' + err.message;
+          });
+      });
+    } else {
+      document.getElementById('sw-status').textContent =
+        '이 브라우저는 서비스 워커를 지원하지 않습니다.';
+    }
+  </script>
+</body>
+</html>
