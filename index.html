@@ -5,186 +5,493 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="오프라인 테스트">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-title" content="몽골 멘트">
+  <meta name="theme-color" content="#1e3a5f">
   <link rel="manifest" href="./manifest.json">
-  <title>오프라인 테스트</title>
+  <title>몽골 멘트 플레이어</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
+    :root {
+      --navy:   #1e3a5f;
+      --blue:   #2563eb;
+      --blue-lt: #eff6ff;
+      --amber-lt: #fffbeb;
+      --bg:     #f1f5f9;
+      --card:   #ffffff;
+      --text:   #1e293b;
+      --sub:    #64748b;
+      --border: #e2e8f0;
+    }
+
+    html { height: 100%; }
     body {
-      background: #0f172a;
-      color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue',
+                   'Apple SD Gothic Neo', Roboto, sans-serif;
       -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+      min-height: 100%;
     }
 
-    h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 28px;
-      text-align: center;
+    /* ── 고정 상단 ── */
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 200;
     }
 
-    #status-badge {
-      display: inline-flex;
+    /* ── 헤더 ── */
+    .app-header {
+      background: var(--navy);
+      padding: 10px 16px 10px;
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    }
+
+    .header-row {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 20px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 32px;
-      transition: background 0.3s, color 0.3s;
+      justify-content: space-between;
+      margin-bottom: 9px;
     }
 
-    #status-badge.online  { background: #14532d; color: #4ade80; }
-    #status-badge.offline { background: #7f1d1d; color: #f87171; }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    button {
-      background: #0ea5e9;
+    .app-title {
       color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .net-dot {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .net-dot.online  { background: rgba(74,222,128,.18); color: #86efac; }
+    .net-dot.offline { background: rgba(248,113,113,.18); color: #fca5a5; }
+
+    .search-box { position: relative; }
+    .search-box input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
       border: none;
-      border-radius: 14px;
-      padding: 15px 36px;
+      border-radius: 10px;
       font-size: 1rem;
+      background: rgba(255,255,255,.13);
+      color: #fff;
+      outline: none;
+      caret-color: #fff;
+    }
+    .search-box input::placeholder { color: rgba(255,255,255,.5); }
+    .search-box input:focus        { background: rgba(255,255,255,.2); }
+    .search-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+    }
+
+    /* ── 테마 바 ── */
+    .theme-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .theme-bar::-webkit-scrollbar { display: none; }
+
+    .theme-btn {
+      flex-shrink: 0;
+      padding: 7px 15px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--sub);
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
-      width: 100%;
-      max-width: 320px;
-      -webkit-tap-highlight-color: transparent;
-      transition: opacity 0.15s;
+      white-space: nowrap;
+      transition: background .15s, color .15s, border-color .15s;
     }
-    button:active { opacity: 0.75; }
+    .theme-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
 
-    #result {
-      margin-top: 28px;
-      width: 100%;
-      max-width: 360px;
-      background: #1e293b;
+    /* ── 카드 리스트 ── */
+    .card-list {
+      padding: 12px 12px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ── 개별 카드 ── */
+    .card {
+      background: var(--card);
       border-radius: 16px;
-      padding: 22px 20px;
-      display: none;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08), 0 1px 12px rgba(0,0,0,.04);
     }
 
-    #result.visible { display: block; }
-
-    #result-title {
-      font-size: 1rem;
+    .card-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .card-num {
+      flex-shrink: 0;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.75rem;
       font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 14px;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .card-korean {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
     }
 
-    #result-messages li {
-      list-style: none;
-      font-size: 0.97rem;
-      line-height: 1.6;
-      color: #cbd5e1;
-      padding: 8px 0;
-      border-bottom: 1px solid #334155;
+    /* ── 발음 줄 ── */
+    .pron-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      gap: 10px;
     }
-    #result-messages li:last-child { border-bottom: none; }
+    .pron-row + .pron-row { border-top: 1px solid var(--border); }
+    .pron-row.kr { background: var(--blue-lt); }
+    .pron-row.mn { background: var(--amber-lt); }
 
-    #sw-status {
-      margin-top: 28px;
-      font-size: 0.78rem;
-      color: #475569;
+    .pron-info { flex: 1; min-width: 0; }
+    .pron-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--sub);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 4px;
+    }
+    .pron-main {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .pron-roman {
+      font-size: 0.84rem;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+
+    /* ── 재생 버튼 ── */
+    .play-btn {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(37,99,235,.35);
+      transition: transform .1s, background .2s;
+      user-select: none;
+    }
+    .play-btn:active { transform: scale(.88); }
+    .play-btn.playing {
+      background: #dc2626;
+      box-shadow: 0 3px 8px rgba(220,38,38,.35);
+    }
+    /* 재생 중 아이콘 */
+    .play-btn .icon { line-height: 1; display: block; }
+
+    /* ── 빈 상태 ── */
+    .empty {
       text-align: center;
+      padding: 56px 20px;
     }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-msg  { font-size: .95rem; color: var(--sub); line-height: 1.6; }
   </style>
 </head>
 <body>
-  <h1>오프라인 테스트</h1>
 
-  <div id="status-badge">
-    <span class="dot"></span>
-    <span id="status-text">확인 중...</span>
-  </div>
+<!-- ── 고정 상단 ── -->
+<div class="sticky-top">
+  <header class="app-header">
+    <div class="header-row">
+      <span class="app-title">&#x1F1F2;&#x1F1F3; 몽골 멘트 플레이어</span>
+      <span id="netDot" class="net-dot online">&#x25CF; 온라인</span>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">&#x1F50D;</span>
+      <input id="searchInput" type="search"
+             placeholder="번호로 검색 (예: 1, 2, A-03)"
+             autocomplete="off" spellcheck="false" inputmode="search">
+    </div>
+  </header>
+  <div class="theme-bar" id="themeBar"></div>
+</div>
 
-  <button id="load-btn" onclick="loadData()">테스트 데이터 불러오기</button>
+<!-- ── 카드 목록 ── -->
+<main class="card-list" id="cardList"></main>
 
-  <div id="result">
-    <div id="result-title"></div>
-    <ul id="result-messages"></ul>
-  </div>
+<script>
+// ════════════════════════════════════════════════════════
+// 데이터 — 실제 사용 시 항목을 추가/수정하세요
+// ════════════════════════════════════════════════════════
+const PHRASES = [
+  {
+    id: "1",
+    theme: "인사",
+    korean: "안녕하세요",
+    koreanPron: "샌 배노",
+    cyrillicText: "Сайн байна уу",
+    romanPron: "sain baina uu",
+    audio1: "audio/greeting_1-1.mp3",
+    audio2: "audio/greeting_1-2.mp3"
+  },
+  {
+    id: "2",
+    theme: "인사",
+    korean: "감사합니다",
+    koreanPron: "바얄라라",
+    cyrillicText: "Баярлалаа",
+    romanPron: "bayarlalaa",
+    audio1: "audio/greeting_2-1.mp3",
+    audio2: "audio/greeting_2-2.mp3"
+  },
+  {
+    id: "3",
+    theme: "게임 진행",
+    korean: "준비됐나요?",
+    koreanPron: "벨드가 우?",
+    cyrillicText: "Бэлдгэ үү?",
+    romanPron: "beldge üü?",
+    audio1: "audio/game_3-1.mp3",
+    audio2: "audio/game_3-2.mp3"
+  },
+  {
+    id: "4",
+    theme: "복음 설명",
+    korean: "예수님은 당신을 사랑합니다",
+    koreanPron: "예스 타냐이그 하이를라닥",
+    cyrillicText: "Есүс таныг хайрладаг",
+    romanPron: "Esüs tanyg khayrladag",
+    audio1: "audio/gospel_4-1.mp3",
+    audio2: "audio/gospel_4-2.mp3"
+  },
+  {
+    id: "5",
+    theme: "생활 표현",
+    korean: "물 주세요",
+    koreanPron: "우스 우구흐 우?",
+    cyrillicText: "Ус өгөх үү?",
+    romanPron: "us ögökh üü?",
+    audio1: "audio/daily_5-1.mp3",
+    audio2: "audio/daily_5-2.mp3"
+  }
+];
 
-  <div id="sw-status">서비스 워커 등록 중...</div>
+// 테마 목록 순서
+const ALL_THEMES = [
+  "전체", "인사", "게임 진행", "복음 설명", "기도", "식사", "응급상황", "생활 표현"
+];
 
-  <script>
-    // 온라인/오프라인 상태 표시
-    function updateStatus() {
-      const badge = document.getElementById('status-badge');
-      const text  = document.getElementById('status-text');
-      if (navigator.onLine) {
-        badge.className = 'online';
-        text.textContent = '온라인';
-      } else {
-        badge.className = 'offline';
-        text.textContent = '오프라인';
-      }
-    }
-    updateStatus();
-    window.addEventListener('online',  updateStatus);
-    window.addEventListener('offline', updateStatus);
+// ════════════════════════════════════════════════════════
+// 상태
+// ════════════════════════════════════════════════════════
+let currentTheme = "전체";
+let searchQuery   = "";
+let activeAudio   = null;
+let activeBtn     = null;
 
-    // 테스트 데이터 불러오기
-    async function loadData() {
-      const btn = document.getElementById('load-btn');
-      btn.textContent = '불러오는 중...';
-      btn.disabled = true;
-      try {
-        const res  = await fetch('./test-data.json');
-        const data = await res.json();
-        const resultBox = document.getElementById('result');
-        document.getElementById('result-title').textContent = data.title;
-        const ul = document.getElementById('result-messages');
-        ul.innerHTML = '';
-        data.messages.forEach(msg => {
-          const li = document.createElement('li');
-          li.textContent = msg;
-          ul.appendChild(li);
-        });
-        resultBox.classList.add('visible');
-      } catch (e) {
-        alert('데이터를 불러올 수 없습니다: ' + e.message);
-      } finally {
-        btn.textContent = '테스트 데이터 불러오기';
-        btn.disabled = false;
-      }
-    }
+// ════════════════════════════════════════════════════════
+// 네트워크 표시
+// ════════════════════════════════════════════════════════
+function updateNet() {
+  const el = document.getElementById('netDot');
+  if (navigator.onLine) {
+    el.textContent = '● 온라인';
+    el.className = 'net-dot online';
+  } else {
+    el.textContent = '● 오프라인';
+    el.className = 'net-dot offline';
+  }
+}
+window.addEventListener('online',  updateNet);
+window.addEventListener('offline', updateNet);
+updateNet();
 
-    // 서비스 워커 등록
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js')
-          .then(reg => {
-            document.getElementById('sw-status').textContent =
-              '서비스 워커 등록됨 — 오프라인 사용 가능';
-          })
-          .catch(err => {
-            document.getElementById('sw-status').textContent =
-              '서비스 워커 등록 실패: ' + err.message;
-          });
-      });
-    } else {
-      document.getElementById('sw-status').textContent =
-        '이 브라우저는 서비스 워커를 지원하지 않습니다.';
-    }
-  </script>
+// ════════════════════════════════════════════════════════
+// 테마 렌더
+// ════════════════════════════════════════════════════════
+function renderThemes() {
+  document.getElementById('themeBar').innerHTML = ALL_THEMES
+    .map(t =>
+      `<button class="theme-btn${t === currentTheme ? ' active' : ''}" data-theme="${t}">${t}</button>`
+    ).join('');
+}
+
+document.getElementById('themeBar').addEventListener('click', e => {
+  const btn = e.target.closest('.theme-btn');
+  if (!btn) return;
+  currentTheme = btn.dataset.theme;
+  searchQuery  = '';
+  document.getElementById('searchInput').value = '';
+  renderThemes();
+  renderCards();
+});
+
+// ════════════════════════════════════════════════════════
+// 카드 렌더
+// ════════════════════════════════════════════════════════
+function renderCards() {
+  const wrap = document.getElementById('cardList');
+  const q    = searchQuery.trim().toLowerCase();
+
+  let list = PHRASES;
+  if (q) {
+    list = PHRASES.filter(p => p.id.toLowerCase() === q);
+  } else if (currentTheme !== '전체') {
+    list = PHRASES.filter(p => p.theme === currentTheme);
+  }
+
+  if (list.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">&#x1F50D;</div>
+        <div class="empty-msg">${
+          q ? '해당 번호의 멘트를 찾을 수 없습니다.' : '이 테마에 등록된 멘트가 없습니다.'
+        }</div>
+      </div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map(p => `
+    <div class="card">
+      <div class="card-head">
+        <span class="card-num">${escHtml(p.id)}</span>
+        <span class="card-korean">${escHtml(p.korean)}</span>
+      </div>
+      <div class="pron-row kr">
+        <div class="pron-info">
+          <div class="pron-label">&#x1F1F0;&#x1F1F7; 한국식 발음</div>
+          <div class="pron-main">${escHtml(p.koreanPron)}</div>
+        </div>
+        <button class="play-btn" data-src="${escHtml(p.audio1)}" aria-label="한국식 발음 재생">
+          <span class="icon">&#x25B6;</span>
+        </button>
+      </div>
+      <div class="pron-row mn">
+        <div class="pron-info">
+          <div class="pron-label">&#x1F1F2;&#x1F1F3; 몽골어 원문</div>
+          <div class="pron-main">${escHtml(p.cyrillicText)}</div>
+          <div class="pron-roman">${escHtml(p.romanPron)}</div>
+        </div>
+        <button class="play-btn" data-src="${escHtml(p.audio2)}" aria-label="몽골어 발음 재생">
+          <span class="icon">&#x25B6;</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ════════════════════════════════════════════════════════
+// 오디오 재생
+// ════════════════════════════════════════════════════════
+function stopCurrent() {
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
+  }
+  if (activeBtn) {
+    activeBtn.querySelector('.icon').innerHTML = '&#x25B6;';
+    activeBtn.classList.remove('playing');
+  }
+  activeAudio = null;
+  activeBtn   = null;
+}
+
+document.getElementById('cardList').addEventListener('click', e => {
+  const btn = e.target.closest('.play-btn');
+  if (!btn) return;
+
+  // 같은 버튼 재클릭 → 정지
+  if (activeBtn === btn) {
+    stopCurrent();
+    return;
+  }
+
+  stopCurrent();
+
+  const src   = btn.dataset.src;
+  const audio = new Audio(src);
+  activeAudio = audio;
+  activeBtn   = btn;
+  btn.querySelector('.icon').innerHTML = '&#x25A0;';
+  btn.classList.add('playing');
+
+  audio.play().catch(() => {
+    stopCurrent();
+    alert(
+      'MP3 파일을 불러올 수 없습니다.\n\n경로: ' + src +
+      '\n\naudio/ 폴더에 해당 파일을 넣어주세요.'
+    );
+  });
+
+  audio.addEventListener('ended', () => {
+    if (activeBtn === btn) stopCurrent();
+  });
+});
+
+// ════════════════════════════════════════════════════════
+// 검색
+// ════════════════════════════════════════════════════════
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  renderCards();
+});
+
+// ════════════════════════════════════════════════════════
+// 초기 렌더
+// ════════════════════════════════════════════════════════
+renderThemes();
+renderCards();
+
+// ════════════════════════════════════════════════════════
+// 서비스 워커 등록 (오프라인 지원)
+// ════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js');
+  });
+}
+</script>
 </body>
 </html>

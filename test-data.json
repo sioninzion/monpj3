@@ -1,8 +1,56 @@
 {
-  "title": "몽골 현장 오프라인 테스트",
-  "messages": [
-    "몽골 현장 오프라인 테스트 성공",
-    "이 문장이 인터넷 없이 보이면 성공입니다."
-  ],
-  "timestamp": "2026-05-26"
+  "description": "몽골 멘트 플레이어 — 예시 데이터 참조용 (실제 데이터는 index.html 내 PHRASES 배열에 있음)",
+  "audioRule": "-1 = 한국식 발음 mp3  |  -2 = 몽골어 원문 발음 mp3",
+  "examples": [
+    {
+      "id": "1",
+      "theme": "인사",
+      "korean": "안녕하세요",
+      "koreanPron": "샌 배노",
+      "cyrillicText": "Сайн байна уу",
+      "romanPron": "sain baina uu",
+      "audio1": "audio/greeting_1-1.mp3",
+      "audio2": "audio/greeting_1-2.mp3"
+    },
+    {
+      "id": "2",
+      "theme": "인사",
+      "korean": "감사합니다",
+      "koreanPron": "바얄라라",
+      "cyrillicText": "Баярлалаа",
+      "romanPron": "bayarlalaa",
+      "audio1": "audio/greeting_2-1.mp3",
+      "audio2": "audio/greeting_2-2.mp3"
+    },
+    {
+      "id": "3",
+      "theme": "게임 진행",
+      "korean": "준비됐나요?",
+      "koreanPron": "벨드가 우?",
+      "cyrillicText": "Бэлдгэ үү?",
+      "romanPron": "beldge üü?",
+      "audio1": "audio/game_3-1.mp3",
+      "audio2": "audio/game_3-2.mp3"
+    },
+    {
+      "id": "4",
+      "theme": "복음 설명",
+      "korean": "예수님은 당신을 사랑합니다",
+      "koreanPron": "예스 타냐이그 하이를라닥",
+      "cyrillicText": "Есүс таныг хайрладаг",
+      "romanPron": "Esüs tanyg khayrladag",
+      "audio1": "audio/gospel_4-1.mp3",
+      "audio2": "audio/gospel_4-2.mp3"
+    },
+    {
+      "id": "5",
+      "theme": "생활 표현",
+      "korean": "물 주세요",
+      "koreanPron": "우스 우구흐 우?",
+      "cyrillicText": "Ус өгөх үү?",
+      "romanPron": "us ögökh üü?",
+      "audio1": "audio/daily_5-1.mp3",
+      "audio2": "audio/daily_5-2.mp3"
+    }
+  ]
 }
